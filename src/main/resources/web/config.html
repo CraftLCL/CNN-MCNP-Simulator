@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCNP — Configuration</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/i18n.js"></script>
+</head>
+<body>
+    <nav class="navbar" id="navbar"></nav>
+    <div class="main-container">
+        <div class="page-header"><h1 id="pageTitle"></h1><div class="subtitle" id="pageSubtitle"></div></div>
+
+        <div class="controls">
+            <select class="form-select" id="membraneFilter" onchange="filterMembranes()">
+                <option value="all" id="optAll"></option>
+                <option value="computing" id="optComp"></option>
+                <option value="input" id="optInput"></option>
+                <option value="padding" id="optPad"></option>
+                <option value="result" id="optResult"></option>
+            </select>
+            <select class="form-select" id="displayMode" onchange="filterMembranes()">
+                <option value="table" id="optTable"></option>
+                <option value="card" id="optCard"></option>
+            </select>
+            <span style="margin-left:auto;font-size:0.82rem;color:var(--text-secondary)" id="filterInfo"></span>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span id="neuronConfigTitle"></span> <span class="badge" id="membraneCount">0</span></div>
+            <div class="card-body"><div id="membraneContent" class="loading"><div class="loading-spinner"></div><span id="loadingConfig"></span></div></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><span id="ruleDetailTitle"></span> <span class="badge" id="ruleCount">0</span></div>
+            <div class="card-body"><div id="rulesContent" class="loading"><div class="loading-spinner"></div><span id="loadingRules"></span></div></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><span id="synapseTitle"></span> <span class="badge" id="transmissionCount">0</span></div>
+            <div class="card-body"><div id="transmissionsContent" class="loading"><div class="loading-spinner"></div><span id="loadingSynapse"></span></div></div>
+        </div>
+        <div class="footer" id="footer"></div>
+    </div>
+
+    <script>
+        const T=I18N.t.bind(I18N);let systemData=null;
+        function buildNav(a){return`<div class="navbar-brand">${T('brand')}</div><ul class="navbar-nav"><li><a href="/overview.html"${a==='overview'?' class="active"':''}>${T('nav_overview')}</a></li><li><a href="/config.html"${a==='config'?' class="active"':''}>${T('nav_config')}</a></li><li><a href="/simulation.html"${a==='simulation'?' class="active"':''}>${T('nav_simulation')}</a></li><li><a href="/results.html"${a==='results'?' class="active"':''}>${T('nav_results')}</a></li></ul>${I18N.langBtnHtml()}`;}
+        function applyI18n(){
+            document.getElementById('navbar').innerHTML=buildNav('config');
+            document.getElementById('pageTitle').textContent=T('config_title');
+            document.getElementById('pageSubtitle').textContent=T('config_subtitle');
+            document.getElementById('optAll').textContent=T('filter_all');
+            document.getElementById('optComp').textContent=T('filter_computing');
+            document.getElementById('optInput').textContent=T('filter_input');
+            document.getElementById('optPad').textContent=T('filter_padding');
+            document.getElementById('optResult').textContent=T('filter_result');
+            document.getElementById('optTable').textContent=T('view_table');
+            document.getElementById('optCard').textContent=T('view_card');
+            document.getElementById('filterInfo').textContent=T('loading');
+            document.getElementById('neuronConfigTitle').textContent=T('neuron_config_title');
+            document.getElementById('ruleDetailTitle').textContent=T('rule_detail_title');
+            document.getElementById('synapseTitle').textContent=T('synapse_title');
+            document.getElementById('loadingConfig').textContent=T('loading_config');
+            document.getElementById('loadingRules').textContent=T('loading_rules');
+            document.getElementById('loadingSynapse').textContent=T('loading_synapse');
+            document.getElementById('footer').textContent=T('config_footer');
+        }
+        function getType(n){if(n.includes('blue')||n.includes('orange')||n.includes('purple'))return'input';if(n.includes('red')||n.includes('yellow')||n.includes('green')||n.includes('white'))return'padding';if(n.includes('result'))return'result';return'computing';}
+        function getTag(n){if(n.includes('blue'))return'tag-blue';if(n.includes('orange'))return'tag-orange';if(n.includes('purple'))return'tag-purple';if(n.includes('red'))return'tag-red';if(n.includes('yellow'))return'tag-yellow';if(n.includes('green'))return'tag-green';if(n.includes('white'))return'tag-white';if(n.includes('result'))return'tag-red';return'tag-purple';}
+        function fmtMol(m){const p=m.split('^');return p.length===2?`<span class="molecule-badge"><span class="mol-name">${p[0]}</span><sup class="mol-count">${p[1]}</sup></span>`:`<span class="molecule-badge"><span class="mol-name">${m}</span></span>`;}
+        function renderMols(obj){if(!obj||!Object.keys(obj).length)return'<span style="color:var(--text-secondary)">∅</span>';return Object.entries(obj).map(([n,c])=>fmtMol(n+'^'+c)).join(' ');}
+        function filterMembranes(){
+            if(!systemData)return;
+            const ft=document.getElementById('membraneFilter').value,dm=document.getElementById('displayMode').value;
+            let f=systemData.membranes;if(ft!=='all')f=f.filter(m=>getType(m.name)===ft);
+            document.getElementById('filterInfo').textContent=`${T('show_count')} ${f.length} ${T('of_total')} ${systemData.membranes.length} ${T('unit_neuron')}`;
+            dm==='table'?renderTable(f):renderCards(f);
+        }
+        function renderTable(ms){
+            const c=document.getElementById('membraneContent');
+            const tl={computing:T('type_computing'),input:T('type_input'),padding:T('type_padding'),result:T('type_result')};
+            let h=`<div class="table-wrapper"><table class="academic"><thead><tr><th>${T('th_no')}</th><th>${T('th_neuron_name')}</th><th>${T('th_type')}</th><th>${T('th_parent')}</th><th>${T('th_children')}</th><th>${T('th_init_multiset')}</th><th>${T('th_rule_count')}</th></tr></thead><tbody>`;
+            ms.forEach((m,i)=>{const t=getType(m.name);h+=`<tr><td>${i+1}</td><td><span class="tag ${getTag(m.name)}">${neuronHtml(m.name)}</span></td><td>${tl[t]||t}</td><td class="mono">${m.parentName?neuronDisplayName(m.parentName):'—'}</td><td>${m.children.length}</td><td>${renderMols(m.molecules)}</td><td>${m.rules.length}</td></tr>`;});
+            h+=`</tbody></table></div><div class="figure-caption">${T('tab1_caption')}</div>`;c.innerHTML=h;
+        }
+        function renderCards(ms){
+            const c=document.getElementById('membraneContent');let h='<div class="grid-3">';
+            ms.forEach(m=>{const t=getType(m.name);h+=`<div class="membrane-node type-${t}" style="border-radius:var(--radius);min-width:auto;min-height:auto;display:block;padding:1rem"><div style="margin-bottom:0.5rem"><span class="tag ${getTag(m.name)}">${neuronHtml(m.name)}</span></div><div style="font-size:0.78rem;color:var(--text-secondary)"><div>${T('th_rule_count')}: ${m.rules.length} ${T('rules_unit')}</div><div>${T('th_children')}: ${m.children.length} ${T('children_unit')}</div>${m.parentName?`<div>${T('th_parent')}: ${neuronDisplayName(m.parentName)}</div>`:''}<div style="margin-top:4px">${renderMols(m.molecules)}</div></div></div>`;});
+            h+='</div>';c.innerHTML=h;
+        }
+        function renderRules(ms){
+            const c=document.getElementById('rulesContent');let total=0;
+            const uniq=new Map();ms.filter(m=>m.rules.length>0).forEach(m=>{m.rules.forEach(r=>{if(!uniq.has(r.name))uniq.set(r.name,{...r,membranes:[m.name]});else uniq.get(r.name).membranes.push(m.name);total++;});});
+            document.getElementById('ruleCount').textContent=uniq.size+' '+T('rules_unit');
+            let h=`<div class="table-wrapper"><table class="academic"><thead><tr><th>${T('th_rule_name')}</th><th>${T('th_regex')}</th><th>${T('th_reactants')}</th><th>${T('th_products')}</th><th>${T('th_applied_to')}</th></tr></thead><tbody>`;
+            uniq.forEach((r,n)=>{
+                const reac=r.reactants.map(x=>fmtMol(x)).join(' + ');
+                const prod=r.products.map(p=>{const items=p.items.map(x=>fmtMol(x)).join(', ');const tgt=p.target==='lambda'?'λ':p.target==='out'?'⇑ out':p.target==='here'?'⟲ here':p.target==='output'?'⇒ output':'→ '+p.target;return`${items} <span style="color:var(--text-secondary)">(${tgt})</span>`;}).join('<br>');
+                const mems=r.membranes.length<=3?r.membranes.map(x=>`<span class="tag ${getTag(x)}">${neuronHtml(x)}</span>`).join(' '):`<span class="tag ${getTag(r.membranes[0])}">${neuronHtml(r.membranes[0])}</span> +${r.membranes.length-1}`;
+                h+=`<tr><td class="mono" style="font-weight:600;color:var(--accent)">${n}</td><td class="mono" style="font-size:0.78rem">${r.regx}</td><td>${reac}</td><td>${prod}</td><td>${mems}</td></tr>`;
+            });
+            h+=`</tbody></table></div><div class="figure-caption">${T('tab2_caption_prefix')}${total}${T('tab2_caption_mid')}${uniq.size}${T('tab2_caption_suffix')}</div>`;c.innerHTML=h;
+        }
+        function renderTransmissions(ts){
+            document.getElementById('transmissionCount').textContent=ts.length;
+            const c=document.getElementById('transmissionsContent');
+            let h=`<div class="table-wrapper"><table class="academic"><thead><tr><th>${T('th_no')}</th><th>${T('th_source')}</th><th>${T('th_direction')}</th><th>${T('th_target')}</th><th>${T('th_transfer_obj')}</th></tr></thead><tbody>`;
+            ts.forEach((t,i)=>{const mols=t.molecules.map(m=>`<span class="molecule-badge"><span class="mol-name">${m}</span></span>`).join(', ');h+=`<tr><td>${i+1}</td><td><span class="tag ${getTag(t.source)}">${neuronHtml(t.source)}</span></td><td style="text-align:center;color:var(--accent);font-size:1.2rem">→</td><td><span class="tag ${getTag(t.target)}">${neuronHtml(t.target)}</span></td><td>${mols}</td></tr>`;});
+            h+=`</tbody></table></div><div class="figure-caption">${T('tab3_caption')}</div>`;c.innerHTML=h;
+        }
+        async function loadData(){
+            try{const r=await fetch('/api/system');systemData=await r.json();
+            document.getElementById('membraneCount').textContent=systemData.membranes.length;
+            filterMembranes();renderRules(systemData.membranes);renderTransmissions(systemData.transmissions);
+            }catch(e){console.error(e);document.getElementById('membraneContent').innerHTML=`<div class="empty-state"><div class="icon">⚠️</div>${T('error_load')}</div>`;}
+        }
+        applyI18n();loadData();
+    </script>
+</body>
+</html>
+

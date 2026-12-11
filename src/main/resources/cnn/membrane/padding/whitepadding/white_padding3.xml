@@ -1,0 +1,31 @@
+<membrane>
+    <name>white_padding3</name>
+    <molecules>
+        <molecule>
+            <name>s</name>
+            <count>0</count>
+        </molecule>
+        <molecule>
+            <name>t</name>
+            <count>0</count>
+        </molecule>
+        <molecule>
+            <name>g</name>
+            <count>1</count>
+        </molecule>
+        <molecule>
+            <name>x</name>
+            <count>0</count>
+        </molecule>
+        <molecule>
+            <name>y</name>
+            <count>0</count>
+        </molecule>
+        <molecule>
+            <name>z</name>
+            <count>0</count>
+        </molecule>
+    </molecules>
+    &white_padding_rule;
+    <membraneMap/>
+</membrane>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCNP — Simulation</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/i18n.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <nav class="navbar" id="navbar"></nav>
+    <div class="main-container">
+        <div class="page-header"><h1 id="pageTitle"></h1><div class="subtitle" id="pageSubtitle"></div></div>
+
+        <!-- Neuron Selector -->
+        <div class="card">
+            <div class="card-header"><span id="selectNeuronsLabel"></span> <span class="badge">Selector</span></div>
+            <div class="card-body">
+                <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.5rem" id="selectHint"></p>
+                <div class="neuron-selector" id="neuronSelector"></div>
+                <button class="btn btn-primary btn-sm" onclick="applyNeuronSelection()" id="btnApply" style="margin-top:0.5rem">Apply</button>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="card">
+            <div class="card-header"><span id="timelineTitle"></span> <span class="badge">Timeline</span></div>
+            <div class="card-body">
+                <div class="step-slider-container">
+                    <input type="range" class="step-slider" id="stepSlider" min="1" max="1" value="1" oninput="onStepChange(this.value)">
+                    <div class="step-info"><span>Step 1</span><span id="currentStepLabel" style="font-weight:700;color:var(--accent);font-size:1.1rem">Step 1</span><span id="maxStepLabel">Step 1</span></div>
+                </div>
+                <div class="controls" style="margin-top:0.5rem;margin-bottom:0">
+                    <button class="btn btn-sm" onclick="stepTo(1)" id="btnFirst"></button>
+                    <button class="btn btn-sm" onclick="stepBy(-10)">⏪ -10</button>
+                    <button class="btn btn-sm" onclick="stepBy(-1)">◀ -1</button>
+                    <button class="btn btn-primary btn-sm" id="playBtn" onclick="togglePlay()"></button>
+                    <button class="btn btn-sm" onclick="stepBy(1)">+1 ▶</button>
+                    <button class="btn btn-sm" onclick="stepBy(10)">+10 ⏩</button>
+                    <button class="btn btn-sm" onclick="stepTo(simData?simData.totalSteps:1)" id="btnLast"></button>
+                    <select class="form-select" id="playSpeed" style="margin-left:auto">
+                        <option value="500" id="optSlow"></option>
+                        <option value="200" selected id="optNormal"></option>
+                        <option value="50" id="optFast"></option>
+                        <option value="10" id="optFastest"></option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current State -->
+        <div class="card">
+            <div class="card-header"><span id="currentStateTitle"></span> <span class="badge" id="stepBadge">Step 1</span></div>
+            <div class="card-body"><div id="stepStateContent" class="loading"><div class="loading-spinner"></div><span id="loadingSim"></span></div></div>
+        </div>
+
+        <!-- Evolution Chart -->
+        <div class="card">
+            <div class="card-header"><span id="evolutionTitle"></span> <span class="badge">Evolution</span></div>
+            <div class="card-body">
+                <div class="controls">
+                    <select class="form-select" id="chartMembrane" onchange="updateChart()"></select>
+                    <select class="form-select" id="chartRange" onchange="updateChart()">
+                        <option value="all" id="crAll"></option>
+                        <option value="50">50</option><option value="100">100</option>
+                        <option value="200">200</option><option value="500">500</option>
+                    </select>
+                </div>
+                <div class="chart-container"><canvas id="evolutionChart"></canvas></div>
+                <div class="figure-caption" id="evolutionFig"></div>
+            </div>
+        </div>
+
+        <!-- Comparison -->
+        <div class="card">
+            <div class="card-header"><span id="comparisonTitle"></span> <span class="badge">Comparison</span></div>
+            <div class="card-body">
+                <div class="controls"><label style="font-size:0.85rem;margin-right:0.5rem" id="compLabel"></label><div id="comparisonCheckboxes" style="display:flex;flex-wrap:wrap;gap:0.3rem"></div></div>
+                <div class="chart-container"><canvas id="comparisonChart"></canvas></div>
+                <div class="figure-caption" id="comparisonFig"></div>
+            </div>
+        </div>
+
+        <!-- Output Timeline -->
+        <div class="card">
+            <div class="card-header"><span id="outputTimelineTitle"></span> <span class="badge">Output</span></div>
+            <div class="card-body"><div id="outputTimeline"></div><div class="figure-caption" id="outputFig"></div></div>
+        </div>
+        <div class="footer" id="footer"></div>
+    </div>
+
+    <script>
+        const T=I18N.t.bind(I18N);
+        let simData=null,evChart=null,compChart=null,isPlaying=false,playInterval=null;
+        let selectedNeurons=JSON.parse(localStorage.getItem('mcnp_selected_neurons')||'null');
+        const COLORS=['#2980b9','#e74c3c','#27ae60','#f39c12','#9b59b6','#1abc9c','#e67e22','#34495e','#16a085','#c0392b','#2ecc71','#3498db','#8e44ad','#d35400','#2c3e50'];
+        function buildNav(a){return`<div class="navbar-brand">${T('brand')}</div><ul class="navbar-nav"><li><a href="/overview.html"${a==='overview'?' class="active"':''}>${T('nav_overview')}</a></li><li><a href="/config.html"${a==='config'?' class="active"':''}>${T('nav_config')}</a></li><li><a href="/simulation.html"${a==='simulation'?' class="active"':''}>${T('nav_simulation')}</a></li><li><a href="/results.html"${a==='results'?' class="active"':''}>${T('nav_results')}</a></li></ul>${I18N.langBtnHtml()}`;}
+        function getTag(n){if(n.includes('blue'))return'tag-blue';if(n.includes('orange'))return'tag-orange';if(n.includes('purple'))return'tag-purple';if(n.includes('red'))return'tag-red';if(n.includes('yellow'))return'tag-yellow';if(n.includes('green'))return'tag-green';if(n.includes('white'))return'tag-white';if(n.includes('result'))return'tag-red';return'tag-purple';}
+        function getType(n){if(n.includes('blue')||n.includes('orange')||n.includes('purple'))return'input';if(n.includes('red')||n.includes('yellow')||n.includes('green')||n.includes('white'))return'padding';if(n.includes('result'))return'result';return'computing';}
+        function fmtMol(n,c){return`<span class="molecule-badge"><span class="mol-name">${n}</span><sup class="mol-count">${c}</sup></span>`;}
+
+        function applyI18n(){
+            document.getElementById('navbar').innerHTML=buildNav('simulation');
+            document.getElementById('pageTitle').textContent=T('sim_title');
+            document.getElementById('pageSubtitle').textContent=T('sim_subtitle');
+            document.getElementById('selectNeuronsLabel').textContent=T('sim_select_neurons');
+            document.getElementById('selectHint').textContent=T('sim_select_hint');
+            document.getElementById('timelineTitle').textContent=T('sim_timeline');
+            document.getElementById('btnFirst').textContent=T('sim_first');
+            document.getElementById('btnLast').textContent=T('sim_last');
+            document.getElementById('playBtn').textContent=T('sim_play');
+            document.getElementById('optSlow').textContent=T('sim_slow');
+            document.getElementById('optNormal').textContent=T('sim_normal');
+            document.getElementById('optFast').textContent=T('sim_fast');
+            document.getElementById('optFastest').textContent=T('sim_fastest');
+            document.getElementById('currentStateTitle').textContent=T('sim_current_state');
+            document.getElementById('loadingSim').textContent=T('sim_loading');
+            document.getElementById('evolutionTitle').textContent=T('sim_evolution_title');
+            document.getElementById('crAll').textContent=T('sim_all_steps');
+            document.getElementById('evolutionFig').textContent=T('sim_evolution_fig');
+            document.getElementById('comparisonTitle').textContent=T('sim_comparison_title');
+            document.getElementById('compLabel').textContent=T('sim_select_compare');
+            document.getElementById('comparisonFig').textContent=T('sim_comparison_fig');
+            document.getElementById('outputTimelineTitle').textContent=T('sim_output_timeline');
+            document.getElementById('outputFig').textContent=T('sim_output_fig');
+            document.getElementById('footer').textContent=T('sim_footer');
+        }
+
+        function buildNeuronSelector(allNames){
+            const container=document.getElementById('neuronSelector');
+            const defaults=['blue_input1','aux1','aux2','aux3','red_padding1','yellow_padding1','aux_result'];
+            if(!selectedNeurons)selectedNeurons=defaults.filter(d=>allNames.includes(d));
+            const groups={input:[],padding:[],computing:[],result:[]};
+            allNames.forEach(n=>{const t=getType(n);if(groups[t])groups[t].push(n);});
+            const gl={input:T('type_input'),padding:T('type_padding'),computing:T('type_computing'),result:T('type_result')};
+            let h='';
+            ['computing','input','padding','result'].forEach(type=>{
+                if(!groups[type].length)return;
+                h+=`<div class="selector-group"><div class="selector-group-title">${gl[type]} (${groups[type].length})</div>`;
+                groups[type].forEach(n=>{
+                    const checked=selectedNeurons.includes(n)?'checked':'';
+                    h+=`<label><input type="checkbox" value="${n}" ${checked}><span class="tag ${getTag(n)}" style="font-size:0.7rem">${neuronHtml(n)}</span></label>`;
+                });
+                h+='</div>';
+            });
+            container.innerHTML=h;
+        }
+
+        function applyNeuronSelection(){
+            const cbs=document.querySelectorAll('#neuronSelector input:checked');
+            selectedNeurons=Array.from(cbs).map(cb=>cb.value);
+            localStorage.setItem('mcnp_selected_neurons',JSON.stringify(selectedNeurons));
+            renderStepState(parseInt(document.getElementById('stepSlider').value));
+            populateChartSelectors();updateChart();updateComparisonChart();
+        }
+
+        function populateChartSelectors(){
+            const sel=document.getElementById('chartMembrane');
+            sel.innerHTML='';
+            selectedNeurons.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=neuronDisplayName(n);sel.appendChild(o);});
+            const cb=document.getElementById('comparisonCheckboxes');cb.innerHTML='';
+            selectedNeurons.forEach((n,i)=>{
+                const lbl=document.createElement('label');lbl.style.cssText='display:inline-flex;align-items:center;gap:3px;font-size:0.82rem;cursor:pointer';
+                const inp=document.createElement('input');inp.type='checkbox';inp.value=n;if(i<5)inp.checked=true;
+                inp.addEventListener('change',updateComparisonChart);lbl.appendChild(inp);lbl.appendChild(document.createTextNode(neuronDisplayName(n)));cb.appendChild(lbl);
+            });
+        }
+
+        function onStepChange(v){const s=parseInt(v);document.getElementById('currentStepLabel').textContent='Step '+s;document.getElementById('stepBadge').textContent='Step '+s;renderStepState(s);}
+        function stepTo(s){const sl=document.getElementById('stepSlider');s=Math.max(1,Math.min(s,parseInt(sl.max)));sl.value=s;onStepChange(s);}
+        function stepBy(d){stepTo(parseInt(document.getElementById('stepSlider').value)+d);}
+        function togglePlay(){
+            isPlaying=!isPlaying;const btn=document.getElementById('playBtn');
+            if(isPlaying){btn.textContent=T('sim_pause');const spd=parseInt(document.getElementById('playSpeed').value);
+            playInterval=setInterval(()=>{const sl=document.getElementById('stepSlider');const nx=parseInt(sl.value)+1;if(nx>parseInt(sl.max)){togglePlay();return;}stepTo(nx);},spd);
+            }else{btn.textContent=T('sim_play');clearInterval(playInterval);}
+        }
+
+        function renderStepState(stepNum){
+            if(!simData)return;const sd=simData.steps[stepNum-1];if(!sd)return;
+            const c=document.getElementById('stepStateContent');
+            let h=`<div class="table-wrapper"><table class="academic"><thead><tr><th>${T('th_neuron')}</th><th>${T('th_multiset_state')}</th><th>${T('th_multiset_str')}</th></tr></thead><tbody>`;
+            selectedNeurons.forEach(name=>{
+                const ms=sd.membranes[name];if(!ms)return;
+                const mols=ms.molecules;const molH=Object.keys(mols).length?Object.entries(mols).map(([n,c])=>fmtMol(n,c)).join(' '):'<span style="color:var(--text-secondary)">∅</span>';
+                h+=`<tr><td><span class="tag ${getTag(name)}">${neuronHtml(name)}</span></td><td>${molH}</td><td class="mono" style="font-size:0.78rem">${ms.moleculeString||'—'}</td></tr>`;
+            });
+            h+='</tbody></table></div>';
+            if(sd.output)h+=`<div style="margin-top:0.8rem;padding:0.5rem 0.8rem;background:#fef3c7;border-radius:var(--radius);font-size:0.85rem"><strong>${T('sim_output')}</strong> ${sd.output}</div>`;
+            c.innerHTML=h;
+        }
+
+        function updateChart(){
+            if(!simData)return;
+            const mn=document.getElementById('chartMembrane').value;const rv=document.getElementById('chartRange').value;
+            const mx=rv==='all'?simData.totalSteps:parseInt(rv);
+            const molNames=new Set();simData.steps.slice(0,mx).forEach(s=>{const ms=s.membranes[mn];if(ms&&ms.molecules)Object.keys(ms.molecules).forEach(n=>molNames.add(n));});
+            const labels=[],ds={};molNames.forEach(n=>{ds[n]=[];});
+            simData.steps.slice(0,mx).forEach(s=>{labels.push(s.step);const ms=s.membranes[mn];molNames.forEach(n=>{ds[n].push(ms&&ms.molecules&&ms.molecules[n]?ms.molecules[n]:0);});});
+            const datasets=Array.from(molNames).map((n,i)=>({label:n,data:ds[n],borderColor:COLORS[i%COLORS.length],backgroundColor:COLORS[i%COLORS.length]+'20',borderWidth:2,pointRadius:labels.length>100?0:2,tension:0.1,fill:false}));
+            if(evChart)evChart.destroy();
+            evChart=new Chart(document.getElementById('evolutionChart').getContext('2d'),{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{family:"'Times New Roman',serif",size:12},usePointStyle:true}},title:{display:true,text:T('chart_evolution_prefix')+neuronDisplayName(mn)+T('chart_evolution_suffix'),font:{family:"'Times New Roman',serif",size:14,weight:'bold'}}},scales:{x:{title:{display:true,text:T('chart_step'),font:{family:"'Times New Roman',serif",size:12}},ticks:{maxTicksLimit:20}},y:{title:{display:true,text:T('chart_count'),font:{family:"'Times New Roman',serif",size:12}},beginAtZero:true}},interaction:{mode:'index',intersect:false}}});
+        }
+
+        function updateComparisonChart(){
+            if(!simData)return;
+            const cbs=document.querySelectorAll('#comparisonCheckboxes input:checked');const sel=Array.from(cbs).map(c=>c.value);
+            const labels=[],datasets=sel.map((n,i)=>({label:neuronDisplayName(n),data:[],borderColor:COLORS[i%COLORS.length],backgroundColor:COLORS[i%COLORS.length]+'20',borderWidth:2,pointRadius:simData.totalSteps>100?0:2,tension:0.1,fill:false}));
+            simData.steps.forEach(s=>{labels.push(s.step);sel.forEach((n,i)=>{const ms=s.membranes[n];datasets[i].data.push(ms&&ms.molecules?Object.values(ms.molecules).reduce((a,b)=>a+b,0):0);});});
+            if(compChart)compChart.destroy();
+            compChart=new Chart(document.getElementById('comparisonChart').getContext('2d'),{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{family:"'Times New Roman',serif",size:12},usePointStyle:true}},title:{display:true,text:T('chart_comparison'),font:{family:"'Times New Roman',serif",size:14,weight:'bold'}}},scales:{x:{title:{display:true,text:T('chart_step'),font:{family:"'Times New Roman',serif",size:12}},ticks:{maxTicksLimit:20}},y:{title:{display:true,text:T('chart_total'),font:{family:"'Times New Roman',serif",size:12}},beginAtZero:true}},interaction:{mode:'index',intersect:false}}});
+        }
+
+        function renderOutputTimeline(steps){
+            const c=document.getElementById('outputTimeline');
+            const outs=steps.filter(s=>s.output&&s.output.trim());
+            if(!outs.length){c.innerHTML=`<div class="empty-state">${T('sim_no_output')}</div>`;return;}
+            let h=`<div class="table-wrapper"><table class="academic"><thead><tr><th>${T('th_step')}</th><th>${T('th_output_content')}</th></tr></thead><tbody>`;
+            outs.forEach(s=>{h+=`<tr><td class="mono" style="font-weight:600">Step ${s.step}</td><td>${s.output}</td></tr>`;});
+            h+='</tbody></table></div>';c.innerHTML=h;
+        }
+
+        async function loadData(){
+            try{const r=await fetch('/api/simulation');simData=await r.json();
+            const sl=document.getElementById('stepSlider');sl.max=simData.totalSteps;sl.value=1;
+            document.getElementById('maxStepLabel').textContent='Step '+simData.totalSteps;
+            buildNeuronSelector(simData.allMembranes);populateChartSelectors();
+            renderStepState(1);updateChart();updateComparisonChart();renderOutputTimeline(simData.steps);
+            }catch(e){console.error(e);document.getElementById('stepStateContent').innerHTML=`<div class="empty-state"><div class="icon">⚠️</div>${T('sim_error')}</div>`;}
+        }
+        applyI18n();loadData();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCNP Simulation System</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/i18n.js"></script>
+</head>
+<body>
+    <nav class="navbar" id="navbar"></nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1 id="pageTitle"></h1>
+            <div class="subtitle" id="pageSubtitle"></div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="grid-4">
+            <div class="stat-card primary">
+                <div class="stat-value" id="statMembranes">—</div>
+                <div class="stat-label" id="lblNeurons"></div>
+                <div id="statMembranesSub" style="font-size:0.78rem;color:var(--text-secondary);margin-top:0.2rem;"></div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-value" id="statRules">—</div>
+                <div class="stat-label" id="lblRules"></div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-value" id="statTransmissions">—</div>
+                <div class="stat-label" id="lblSynapses"></div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-value" id="statSteps">—</div>
+                <div class="stat-label" id="lblSteps"></div>
+            </div>
+        </div>
+
+        <!-- Architecture -->
+        <div class="card">
+            <div class="card-header"><span id="archTitle"></span> <span class="badge">Architecture</span></div>
+            <div class="card-body">
+                <div class="arch-diagram">
+                    <div class="arch-layer">
+                        <div class="arch-layer-title" id="archConfigLayer"></div>
+                        <div class="arch-boxes">
+                            <div class="arch-box"><div class="box-title" id="archXml"></div><div class="box-desc" id="archXmlDesc"></div></div>
+                            <div class="arch-box"><div class="box-title" id="archXsd"></div><div class="box-desc" id="archXsdDesc"></div></div>
+                            <div class="arch-box"><div class="box-title" id="archJaxb"></div><div class="box-desc" id="archJaxbDesc"></div></div>
+                        </div>
+                    </div>
+                    <div class="arch-arrow">⬇</div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title" id="archCoreLayer"></div>
+                        <div class="arch-boxes">
+                            <div class="arch-box" style="border-color:var(--success)"><div class="box-title" id="archEnv"></div><div class="box-desc" id="archEnvDesc"></div></div>
+                            <div class="arch-box" style="border-color:var(--warning)"><div class="box-title" id="archNeuron"></div><div class="box-desc" id="archNeuronDesc"></div></div>
+                            <div class="arch-box" style="border-color:var(--danger)"><div class="box-title" id="archRule"></div><div class="box-desc" id="archRuleDesc"></div></div>
+                            <div class="arch-box" style="border-color:#9b59b6"><div class="box-title" id="archSynapse"></div><div class="box-desc" id="archSynapseDesc"></div></div>
+                        </div>
+                    </div>
+                    <div class="arch-arrow">⬇</div>
+                    <div class="arch-layer">
+                        <div class="arch-layer-title" id="archOutputLayer"></div>
+                        <div class="arch-boxes">
+                            <div class="arch-box"><div class="box-title" id="archExcel"></div><div class="box-desc" id="archExcelDesc"></div></div>
+                            <div class="arch-box"><div class="box-title" id="archTxt"></div><div class="box-desc" id="archTxtDesc"></div></div>
+                            <div class="arch-box" style="border-color:var(--accent)"><div class="box-title" id="archWeb"></div><div class="box-desc" id="archWebDesc"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="figure-caption" id="archFig1"></div>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header"><span id="modelTitle"></span> <span class="badge" id="modelBadge"></span></div>
+                <div class="card-body">
+                    <p style="margin-bottom:0.8rem" id="modelDesc"></p>
+                    <ul style="padding-left:1.5rem;margin-bottom:0.8rem">
+                        <li id="modelF1"></li><li id="modelF2"></li><li id="modelF3"></li><li id="modelF4"></li><li id="modelF5"></li>
+                    </ul>
+                    <p id="modelDesc2"></p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><span id="cnnTitle"></span> <span class="badge" id="cnnBadge"></span></div>
+                <div class="card-body">
+                    <p style="margin-bottom:0.8rem" id="cnnDesc"></p>
+                    <div style="margin-bottom:0.5rem"><span class="tag tag-blue">Blue</span> <span id="cnnBlue"></span></div>
+                    <div style="margin-bottom:0.5rem"><span class="tag tag-orange">Orange</span> <span id="cnnOrange"></span></div>
+                    <div style="margin-bottom:0.5rem"><span class="tag tag-purple">Purple</span> <span id="cnnPurple"></span></div>
+                    <div style="margin-bottom:0.5rem"><span class="tag tag-red">Red</span> <span id="cnnRed"></span></div>
+                    <div style="margin-bottom:0.5rem"><span class="tag tag-yellow">Yellow</span> <span id="cnnYellow"></span></div>
+                    <div style="margin-bottom:0.5rem"><span class="tag tag-green">Green</span> <span id="cnnGreen"></span></div>
+                    <div style="margin-bottom:0.5rem"><span class="tag tag-white">White</span> <span id="cnnWhite"></span></div>
+                    <div><span class="tag tag-purple">Aux</span> <span id="cnnAux"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Topology -->
+        <div class="card">
+            <div class="card-header"><span id="topoTitle"></span> <span class="badge" id="topoBadge"></span></div>
+            <div class="card-body">
+                <div id="membraneTopology" class="loading"><div class="loading-spinner"></div><span id="topoLoading"></span></div>
+                <div class="figure-caption" id="topoFig2"></div>
+            </div>
+        </div>
+
+        <!-- XML Example -->
+        <div class="card">
+            <div class="card-header"><span id="exampleTitle"></span> <span class="badge" id="exampleBadge"></span></div>
+            <div class="card-body">
+                <div class="code-block"><span class="comment">&lt;!-- Neuron Definition Example --&gt;</span>
+<span class="tag">&lt;membrane&gt;</span>
+    <span class="tag">&lt;name&gt;</span>aux1<span class="tag">&lt;/name&gt;</span>
+    <span class="tag">&lt;molecules&gt;</span>
+        <span class="tag">&lt;molecule&gt;</span>
+            <span class="tag">&lt;name&gt;</span>a<span class="tag">&lt;/name&gt;</span>
+            <span class="tag">&lt;count&gt;</span><span class="string">4</span><span class="tag">&lt;/count&gt;</span>
+        <span class="tag">&lt;/molecule&gt;</span>
+    <span class="tag">&lt;/molecules&gt;</span>
+    <span class="tag">&lt;rules&gt;</span>
+        <span class="tag">&lt;rule&gt;</span>
+            <span class="tag">&lt;name&gt;</span>r1<span class="tag">&lt;/name&gt;</span>
+            <span class="tag">&lt;regx&gt;</span><span class="string">-a+b+c+d+</span><span class="tag">&lt;/regx&gt;</span>
+            <span class="tag">&lt;reactants&gt;</span> ... <span class="tag">&lt;/reactants&gt;</span>
+            <span class="tag">&lt;products&gt;</span> ... <span class="tag">&lt;/products&gt;</span>
+        <span class="tag">&lt;/rule&gt;</span>
+    <span class="tag">&lt;/rules&gt;</span>
+<span class="tag">&lt;/membrane&gt;</span></div>
+                <div class="figure-caption" id="exampleFig"></div>
+            </div>
+        </div>
+        <div class="footer" id="footer"></div>
+    </div>
+
+    <script>
+        const T = I18N.t.bind(I18N);
+        function buildNav(active) {
+            return `<div class="navbar-brand">${T('brand')}</div><ul class="navbar-nav">
+                <li><a href="/overview.html" class="${active==='overview'?'active':''}">${T('nav_overview')}</a></li>
+                <li><a href="/config.html" class="${active==='config'?'active':''}">${T('nav_config')}</a></li>
+                <li><a href="/simulation.html" class="${active==='simulation'?'active':''}">${T('nav_simulation')}</a></li>
+                <li><a href="/results.html" class="${active==='results'?'active':''}">${T('nav_results')}</a></li>
+            </ul>${I18N.langBtnHtml()}`;
+        }
+        function setText(id,key){const el=document.getElementById(id);if(el)el.textContent=T(key);}
+        function setHtml(id,key){const el=document.getElementById(id);if(el)el.innerHTML=T(key);}
+        function applyI18n(){
+            document.getElementById('navbar').innerHTML=buildNav('overview');
+            setText('pageTitle','overview_title');setText('pageSubtitle','overview_subtitle');
+            setText('lblNeurons','stat_neurons');setText('lblRules','stat_rules');
+            setText('lblSynapses','stat_synapses');setText('lblSteps','stat_steps');
+            setText('archTitle','arch_title');
+            setText('archConfigLayer','arch_config_layer');setText('archCoreLayer','arch_core_layer');setText('archOutputLayer','arch_output_layer');
+            setText('archXml','arch_xml');setText('archXmlDesc','arch_xml_desc');
+            setText('archXsd','arch_xsd');setText('archXsdDesc','arch_xsd_desc');
+            setText('archJaxb','arch_jaxb');setText('archJaxbDesc','arch_jaxb_desc');
+            setText('archEnv','arch_env');setText('archEnvDesc','arch_env_desc');
+            setText('archNeuron','arch_neuron');setText('archNeuronDesc','arch_neuron_desc');
+            setText('archRule','arch_rule');setText('archRuleDesc','arch_rule_desc');
+            setText('archSynapse','arch_synapse');setText('archSynapseDesc','arch_synapse_desc');
+            setText('archExcel','arch_excel');setText('archExcelDesc','arch_excel_desc');
+            setText('archTxt','arch_txt');setText('archTxtDesc','arch_txt_desc');
+            setText('archWeb','arch_web');setText('archWebDesc','arch_web_desc');
+            setText('archFig1','arch_fig1');
+            setText('modelTitle','model_title');setText('modelBadge','model_badge');
+            setHtml('modelDesc','model_desc');setHtml('modelF1','model_f1');setHtml('modelF2','model_f2');
+            setHtml('modelF3','model_f3');setHtml('modelF4','model_f4');setHtml('modelF5','model_f5');
+            setText('modelDesc2','model_desc2');
+            setText('cnnTitle','cnn_title');setText('cnnBadge','cnn_badge');setHtml('cnnDesc','cnn_desc');
+            setText('cnnBlue','cnn_blue');setText('cnnOrange','cnn_orange');setText('cnnPurple','cnn_purple');
+            setText('cnnRed','cnn_red');setText('cnnYellow','cnn_yellow');setText('cnnGreen','cnn_green');
+            setText('cnnWhite','cnn_white');setText('cnnAux','cnn_aux');
+            setText('topoTitle','topo_title');setText('topoBadge','topo_badge');
+            setText('topoLoading','topo_loading');setText('topoFig2','topo_fig2');
+            setText('exampleTitle','config_example_title');setText('exampleBadge','config_example_badge');
+            setText('exampleFig','config_example_fig');setText('footer','footer');
+        }
+        function getMembraneType(n){if(n.includes('blue')||n.includes('orange')||n.includes('purple'))return'input';if(n.includes('red')||n.includes('yellow')||n.includes('green')||n.includes('white'))return'padding';if(n.includes('result'))return'result';return'computing';}
+        function getMembraneTag(n){if(n.includes('blue'))return'tag-blue';if(n.includes('orange'))return'tag-orange';if(n.includes('purple'))return'tag-purple';if(n.includes('red'))return'tag-red';if(n.includes('yellow'))return'tag-yellow';if(n.includes('green'))return'tag-green';if(n.includes('white'))return'tag-white';return'tag-purple';}
+        function renderTopology(system){
+            const c=document.getElementById('membraneTopology'),groups={};
+            system.membranes.forEach(m=>{if(m.parentName)return;const t=getMembraneType(m.name);if(!groups[t])groups[t]=[];groups[t].push(m);});
+            const tl={input:T('topo_input'),padding:T('topo_padding'),computing:T('topo_computing'),result:T('topo_output')};
+            let h='';['input','padding','computing','result'].forEach(type=>{
+                const ms=groups[type]||[];if(!ms.length)return;
+                h+=`<div class="arch-layer" style="margin-bottom:1rem"><div class="arch-layer-title">${tl[type]} (${ms.length})</div><div class="arch-boxes" style="margin-top:0.5rem">`;
+                ms.forEach(m=>{h+=`<div class="arch-box" style="min-width:auto;padding:0.4rem 0.7rem;border-radius:20px"><span class="tag ${getMembraneTag(m.name)}">${neuronHtml(m.name)}</span>${m.rules.length?`<div class="box-desc">${m.rules.length}${T('topo_rules_suffix')}</div>`:''}</div>`;});
+                h+=`</div></div>`;if(type!=='result')h+=`<div class="arch-arrow">⬇</div>`;
+            });
+            if(system.transmissions.length>0){
+                h+=`<div style="margin-top:1rem;text-align:left"><strong style="font-size:0.9rem">${T('topo_synapses')}</strong><div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.5rem">`;
+                system.transmissions.slice(0,20).forEach(t=>{h+=`<div class="transmission-item" style="border:none;padding:0.2rem 0"><span class="source">${neuronDisplayName(t.source)}</span><span class="arrow">→</span><span class="target">${neuronDisplayName(t.target)}</span></div>`;});
+                if(system.transmissions.length>20)h+=`<div style="color:var(--text-secondary);font-size:0.82rem">... ${system.transmissions.length}${T('topo_total_suffix')}</div>`;
+                h+=`</div></div>`;
+            }
+            c.innerHTML=h;
+        }
+        async function loadData(){
+            try{const[sR,smR]=await Promise.all([fetch('/api/system'),fetch('/api/summary')]);
+            const sys=await sR.json(),sum=await smR.json();
+            const neuronCount=sys.membranes.filter(m=>!m.parentName).length;
+            const membraneCount=sys.membranes.length;
+            document.getElementById('statMembranes').textContent=neuronCount;
+            const subEl=document.getElementById('statMembranesSub');
+            if(subEl){subEl.textContent=(I18N.lang==='zh'?`(${membraneCount} 个膜区域)`:`(${membraneCount} membrane regions)`);}
+            document.getElementById('statRules').textContent=sys.membranes.reduce((s,m)=>s+m.rules.length,0);
+            document.getElementById('statTransmissions').textContent=sys.transmissions.length;
+            document.getElementById('statSteps').textContent=sum.totalSteps;
+            renderTopology(sys);}catch(e){console.error(e);}
+        }
+        applyI18n();loadData();
+    </script>
+</body>
+</html>
+

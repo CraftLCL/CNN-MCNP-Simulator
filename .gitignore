@@ -1,0 +1,24 @@
+# Build outputs
+target/
+build/
+
+# IDE files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Generated runtime logs (keep the archived paper verification artifacts)
+output.txt
+output_*.txt
+!output_20260318_175602.txt
+simulation_results_*.xlsx
+!simulation_results_20260318_175613.xlsx
