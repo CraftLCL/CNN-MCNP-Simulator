@@ -12,17 +12,17 @@ Official Java simulation platform, XML model configurations, and execution logs 
 
 ## Overview
 
-This repository provides a synchronous, exhaustive-execution Java simulator for **Multiset Cell-like Neural P Systems (MCNP)** together with the complete instantiated **CNN-MCNP** architecture for full 2D integer convolution (zero-padded cross-correlation) of a $4 \times 4$ input feature map $I$ with a $3 \times 3$ diagonal edge-detection kernel $F$, producing a $6 \times 6$ output feature map $O$.
+This repository provides a synchronous, exhaustive-execution Java simulator for **Multiset Cell-like Neural P Systems (MCNP)** together with the complete instantiated **CNN-MCNP** architecture for full 2D integer convolution (zero-padded cross-correlation) of a 4 × 4 input feature map $`I`$ with a 3 × 3 diagonal edge-detection kernel $`F`$, producing a 6 × 6 output feature map $`O`$.
 
-### Verified Test-Case Statistics ($4 \times 4$ Input, $3 \times 3$ Kernel, Full Convolution)
+### Verified Test-Case Statistics (4 × 4 Input, 3 × 3 Kernel, Full Convolution)
 
 | Metric | Value | Notes |
 | :--- | :---: | :--- |
-| **Top-level Neurons** ($N_{\mathrm{total}}$) | **74** | $8 \times 8 = 64$ padding/storage/readiness + $9$ computational ($\sigma_{\mathrm{aux}8}$) + $1$ output ($\sigma_{\mathrm{Output}}$) |
-| **Individual Membrane Regions** | **83** | $74$ skin membranes + $9$ inner membranes (`aux1_1`–`aux9_1`) inside two-layer $\sigma_{\mathrm{aux}8}$ |
+| **Top-level Neurons** ($`N_{\mathrm{total}}`$) | **74** | $`8 \times 8 = 64`$ padding/storage/readiness + 9 computational ($`\sigma_{\mathrm{aux}8}`$) + 1 output ($`\sigma_{\mathrm{Output}}`$) |
+| **Individual Membrane Regions** | **83** | 74 skin membranes + 9 inner membranes (`aux1_1`–`aux9_1`) inside two-layer $`\sigma_{\mathrm{aux}8}`$ |
 | **Evolution Rules** | **927** | Loaded from modular XML rule definitions under `src/main/resources/cnn/rule/` |
-| **Object-Type-Restricted Synapses** | **141** | Directed synaptic channels $\mathrm{syn} = \mathrm{syn}_{\mathrm{data}} \cup \mathrm{syn}_{\mathrm{comp}} \cup \mathrm{syn}_{\mathrm{ctrl}} \cup \mathrm{syn}_H \cup \mathrm{syn}_V$ |
-| **Total Halting Steps** | **844** | Steps 1–843 perform loading, parallel computation, outputs, and cyclic shifts; step 844 executes cleanup rule $r_{11}$ in $\sigma_{\mathrm{Output}}$ |
+| **Object-Type-Restricted Synapses** | **141** | Directed synaptic channels $`\mathrm{syn} = \mathrm{syn}_{\mathrm{data}} \cup \mathrm{syn}_{\mathrm{comp}} \cup \mathrm{syn}_{\mathrm{ctrl}} \cup \mathrm{syn}_H \cup \mathrm{syn}_V`$ |
+| **Total Halting Steps** | **844** | Steps 1–843 perform loading, parallel computation, outputs, and cyclic shifts; step 844 executes cleanup rule $`r_{11}`$ in $`\sigma_{\mathrm{Output}}`$ |
 | **Parallel Multiplication Speedup** | **3.03×** | 442 parallel steps vs. 1,338 serial steps across all 36 windows (324 multiplications); 1.83× over the 810-step nonzero-only serial baseline |
 
 ---
@@ -57,16 +57,16 @@ CNN-MCNP-Simulator/
 
 | Simulator XML Identifier | Paper Notation | Functional Role |
 | :--- | :--- | :--- |
-| `blue_input1` | $\sigma_{\mathrm{Input}}$ | Input neuron at padding coordinate $(K, L) = (3, 3)$ |
-| `purple_input1`–`3` | $\sigma_{\mathrm{aux}1}^{(1,1)}$–$\sigma_{\mathrm{aux}1}^{(1,3)}$ | First-row input feature-map storage neurons |
-| `orange_input1`–`12` | $\sigma_{\mathrm{aux}2}^{(2,1)}$–$\sigma_{\mathrm{aux}2}^{(4,4)}$ | Remaining input feature-map storage neurons |
-| `red_padding1`–`3` | $\sigma_{\mathrm{aux}3}^{(1,1)}$–$\sigma_{\mathrm{aux}3}^{(3,1)}$ | Column-1 computational readiness & HACM neurons |
-| `yellow_padding1`–`5` | $\sigma_{\mathrm{aux}4}^{(x_4,y_4)}$ | Remaining window computational readiness neurons |
-| `green_padding1`–`12` | $\sigma_{\mathrm{aux}5}^{(x_5,y_5)}$ | Top/Right padding neurons (horizontal + vertical shift) |
-| `white_padding1`–`20` | $\sigma_{\mathrm{aux}6}^{(x_6,y_6)}$ | Left/Right/Bottom padding neurons (vertical shift) |
-| `blue_padding1`–`8` | $\sigma_{\mathrm{aux}7}^{(8,y_7)}$ | Bottom-row vertical-shift trigger neurons (VACM) |
-| `aux1`–`aux9` (inner: `aux1_1`–`aux9_1`) | $\sigma_{\mathrm{aux}8}^{(1,1)}$–$\sigma_{\mathrm{aux}8}^{(3,3)}$ | Two-layer parallel computational neurons |
-| `aux_result` | $\sigma_{\mathrm{Output}}$ | Output aggregation and global control neuron |
+| `blue_input1` | $`\sigma_{\mathrm{Input}}`$ | Input neuron at padding coordinate $`(K, L) = (3, 3)`$ |
+| `purple_input1`–`3` | $`\sigma_{\mathrm{aux}1}^{(1,1)}`$–$`\sigma_{\mathrm{aux}1}^{(1,3)}`$ | First-row input feature-map storage neurons |
+| `orange_input1`–`12` | $`\sigma_{\mathrm{aux}2}^{(2,1)}`$–$`\sigma_{\mathrm{aux}2}^{(4,4)}`$ | Remaining input feature-map storage neurons |
+| `red_padding1`–`3` | $`\sigma_{\mathrm{aux}3}^{(1,1)}`$–$`\sigma_{\mathrm{aux}3}^{(3,1)}`$ | Column-1 computational readiness & HACM neurons |
+| `yellow_padding1`–`5` | $`\sigma_{\mathrm{aux}4}^{(x_4,y_4)}`$ | Remaining window computational readiness neurons |
+| `green_padding1`–`12` | $`\sigma_{\mathrm{aux}5}^{(x_5,y_5)}`$ | Top/Right padding neurons (horizontal + vertical shift) |
+| `white_padding1`–`20` | $`\sigma_{\mathrm{aux}6}^{(x_6,y_6)}`$ | Left/Right/Bottom padding neurons (vertical shift) |
+| `blue_padding1`–`8` | $`\sigma_{\mathrm{aux}7}^{(8,y_7)}`$ | Bottom-row vertical-shift trigger neurons (VACM) |
+| `aux1`–`aux9` (inner: `aux1_1`–`aux9_1`) | $`\sigma_{\mathrm{aux}8}^{(1,1)}`$–$`\sigma_{\mathrm{aux}8}^{(3,3)}`$ | Two-layer parallel computational neurons |
+| `aux_result` | $`\sigma_{\mathrm{Output}}`$ | Output aggregation and global control neuron |
 
 ---
 
@@ -121,8 +121,8 @@ mvn exec:java -Dexec.mainClass="org.gawainli.csnp.entity.CSNPSystemTest"
 
 For readers who wish to inspect the exact numbers reported in Section 5 (Tables 1 and 2, Figures 10–12) without installing Java/Maven, the complete verification artifacts from the paper experiment are included directly in this repository:
 
-- **`output_20260318_175602.txt`**: Full 844-step rule-firing trace (steps 1–844, confirming step-844 halting cleanup rule $r_{11}$ in `aux_result`, phase-level step intervals, and module activity counts).
-- **`simulation_results_20260318_175613.xlsx`**: Full per-step multiset states across membranes and the 58 non-empty environmental output rows (36 convolution window outputs $O[0,0]$–$O[5,5]$ plus 22 trailing $g^1$ synchronization delimiters emitted by rule $r_9$ after nonzero outputs).
+- **`output_20260318_175602.txt`**: Full 844-step rule-firing trace (steps 1–844, confirming step-844 halting cleanup rule $`r_{11}`$ in `aux_result`, phase-level step intervals, and module activity counts).
+- **`simulation_results_20260318_175613.xlsx`**: Full per-step multiset states across membranes and the 58 non-empty environmental output rows (36 convolution window outputs $`O[0,0]`$–$`O[5,5]`$ plus 22 trailing $`g^1`$ synchronization delimiters emitted by rule $`r_9`$ after nonzero outputs).
 
 ---
 
