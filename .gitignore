@@ -12,9 +12,11 @@ build/
 .project
 .settings/
 
-# OS files
+# OS & local scratch notes
 .DS_Store
 Thumbs.db
+细胞映射关系.txt
+论文摘要.txt
 
 # Generated runtime logs (keep the archived paper verification artifacts)
 output.txt

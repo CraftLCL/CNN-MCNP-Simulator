@@ -122,7 +122,7 @@ mvn exec:java -Dexec.mainClass="org.gawainli.csnp.entity.CSNPSystemTest"
 For readers who wish to inspect the exact numbers reported in Section 5 (Tables 1 and 2, Figures 10–12) without installing Java/Maven, the complete verification artifacts from the paper experiment are included directly in this repository:
 
 - **`output_20260318_175602.txt`**: Full 844-step rule-firing trace (steps 1–844, confirming step-844 halting cleanup rule $`r_{11}`$ in `aux_result`, phase-level step intervals, and module activity counts).
-- **`simulation_results_20260318_175613.xlsx`**: Full per-step multiset states across membranes and the 58 non-empty environmental output rows (36 convolution window outputs $`O[0,0]`$–$`O[5,5]`$ plus 22 trailing $`g^1`$ synchronization delimiters emitted by rule $`r_9`$ after nonzero outputs).
+- **`simulation_results_20260318_175613.xlsx`**: Full per-step multiset states across membranes and the 58 non-empty environmental output rows (36 convolution window outputs $`O[0,0]`$–$`O[5,5]`$ under Eq. (2)'s 0-based indexing, denoted $`(1,1)`$–$`(6,6)`$ in 1-based neuron coordinates in Tables 1–2, plus 22 trailing $`g^1`$ synchronization delimiters emitted by rule $`r_9`$ once all $`K=3`$ HACM shift markers $`e^3`$ arrive—at step 32 after the first output at step 19, and at the immediately next clock step for all subsequent 21 nonzero outputs).
 
 ---
 
